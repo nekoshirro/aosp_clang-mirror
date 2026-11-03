@@ -1,0 +1,37 @@
+name: Sync AOSP Clang Mirror
+
+on:
+  schedule:
+    # Runs 4 times a day (every 6 hours: 00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-aosp-clang
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Check and Mirror AOSP Clang
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install required tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq git tar
+
+      - name: Run AOSP Clang Sync
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+          MIN_CLANG_MAJOR: 21
+        run: |
+          ./scripts/sync-clang.sh
